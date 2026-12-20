@@ -510,6 +510,14 @@ class EeroSensorEntity(EeroEntity, SensorEntity):
         if self.entity_description.key.endswith("clients_count"):
             if isinstance(self.resource, (EeroDevice, EeroProfile)):
                 attrs["clients"] = sorted(self.resource.connected_clients_names)
+            if isinstance(self.resource, EeroNetwork):
+                if self.entity_description.key == "connected_clients_count":
+                    attrs["clients_computers_personal"] = (
+                        self.resource.connected_clients_computers_personal
+                    )
+                    attrs["clients_other"] = self.resource.connected_clients_other
+                elif self.entity_description.key == "connected_guest_clients_count":
+                    attrs["clients"] = self.resource.connected_guest_clients_names
             for category in DeviceCategory:
                 attr = f"{self.entity_description.key}_{category.value}"
                 if hasattr(self.resource, attr):

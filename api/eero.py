@@ -22,7 +22,7 @@ class EeroDevice(EeroResource):
         return [
             client.name
             for client in self.network.clients
-            if client.source_location == self.name
+            if client.connected and client.source_location == self.name and client.name
         ]
 
     @property

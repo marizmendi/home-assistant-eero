@@ -13,6 +13,19 @@ from .resource import EeroResource
 from .util import generate_qr_code, premium_ok
 
 
+def _format_client_label(client: EeroClient) -> str:
+    """Format a connected client with concise type/connection hints."""
+    name = client.name or client.mac_address or "unknown"
+    meta: list[str] = []
+    if client.device_type:
+        meta.append(str(client.device_type))
+    if client.connection_type == "wired":
+        meta.append("wired")
+    if client.is_guest:
+        meta.append("guest")
+    return f"{name} ({', '.join(meta)})" if meta else name
+
+
 class EeroNetwork(EeroResource):
     """EeroNetwork."""
 
@@ -280,6 +293,28 @@ class EeroNetwork(EeroResource):
         )
 
     @property
+    def connected_clients_computers_personal(self) -> list[str]:
+        """Connected personal and computer client labels."""
+        return sorted(
+            _format_client_label(client)
+            for client in self.clients
+            if client
+            and client.connected
+            and client.device_category == DeviceCategory.COMPUTERS_PERSONAL
+        )
+
+    @property
+    def connected_clients_other(self) -> list[str]:
+        """Connected other or uncategorized client labels."""
+        return sorted(
+            _format_client_label(client)
+            for client in self.clients
+            if client
+            and client.connected
+            and client.device_category in (DeviceCategory.OTHER, None)
+        )
+
+    @property
     def connected_guest_clients_count(self) -> int:
         """Connected guest clients count."""
         return len(
@@ -344,6 +379,15 @@ class EeroNetwork(EeroResource):
                 and client.is_guest
                 and client.device_category == DeviceCategory.OTHER
             ]
+        )
+
+    @property
+    def connected_guest_clients_names(self) -> list[str]:
+        """Connected guest client labels."""
+        return sorted(
+            _format_client_label(client)
+            for client in self.clients
+            if client and client.connected and client.is_guest
         )
 
     @property
